@@ -11,6 +11,9 @@ enableRobotsTXT = true
   description = "拆解复杂系统，记录工程实践。"
   focus = ["LLM inference systems", "GPU kernel optimization", "Cloud native infrastructure"]
 
+[permalinks]
+  page = "/:slug/"
+
 [markup.goldmark.renderer]
   unsafe = true
 

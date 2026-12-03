@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="page-hero">
+  <span class="page-number">{{ len .RegularPages }} TAGS</span>
+  <p class="eyebrow">TAGS / CATEGORIES</p>
+  <h1>{{ .Title }}</h1>
+</div>
+<div class="post-list">
+  {{ range .RegularPages.ByDate.Reverse }}
+  <a class="post-item" href="{{ .Permalink }}">
+    <div class="date">{{ .Date.Format "2006-01-02" }}</div>
+    <h2>{{ .Title }}</h2>
+  </a>
+  {{ end }}
+</div>
+{{ end }}

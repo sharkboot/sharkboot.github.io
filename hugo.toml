@@ -1,7 +1,6 @@
-baseURL = "https://yoursite.example.com/"
+baseURL = "https://sharkboot.github.io/"
 languageCode = "zh-cn"
 title = "你的技术作品集"
-theme = ""
 enableRobotsTXT = true
 
 [params]

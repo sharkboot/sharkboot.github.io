@@ -22,13 +22,19 @@ jobs:
       - name: Build
         run: hugo --minify
 
-      - name: Deploy to gh-pages
+      - name: Deploy to main root
         run: |
           git config user.name "sharkboot"
           git config user.email "sharkboot@users.noreply.github.com"
-          git checkout --orphan gh-pages
-          git rm -rf .
-          cp -r public/* .
-          git add .
-          git commit -m "pages: $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git push -f origin gh-pages
+          # Remove old public/ from git tracking but keep it locally
+          git rm -rf --cached public/ 2>/dev/null || true
+          # Copy public/ to root
+          cp -r public/. .
+          # Remove public/ directory so it doesn't conflict
+          rm -rf public/
+          # Add .gitignore to ignore hugo build artifacts
+          echo "public/" >> .gitignore
+          echo "*.hugo_build.lock" >> .gitignore
+          git add -A
+          git commit -m "pages: build $(date -u +'%Y-%m-%d %H:%M UTC')" || echo "nothing to commit"
+          git push origin main

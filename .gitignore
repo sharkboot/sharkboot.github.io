@@ -1,2 +1,2 @@
-public/
 hugo-bin/
+.hugo_build.lock

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>KV Cache on 你的技术作品集</title><link>https://sharkboot.github.io/tags/kv-cache/</link><description>Recent content in KV Cache on 你的技术作品集</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Tue, 20 Oct 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://sharkboot.github.io/tags/kv-cache/index.xml" rel="self" type="application/rss+xml"/><item><title>KV Cache 优化：从 GQA 到 SnapKV</title><link>https://sharkboot.github.io/posts/kv-cache-optimization/</link><pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/kv-cache-optimization/</guid><description>&lt;h2 id="kv-cache-的瓶颈">KV Cache 的瓶颈&lt;/h2>
+&lt;p>长上下文推理中，KV Cache 是显存大头：&lt;/p>
+&lt;pre tabindex="0">&lt;code>cache_size = layers × 2(K+V) × heads × seq_len × head_dim × bytes
+&lt;/code>&lt;/pre>&lt;p>128K 上下文 × 80 层 × 64 头 × 128 dim × FP16 ≈ &lt;strong>160GB&lt;/strong>，远超单卡。&lt;/p>
+&lt;h2 id="gqa-减少-k-头数">GQA 减少 K 头数&lt;/h2>
+&lt;p>标准 MHA：每个 query 头对应一个 K 头。&lt;br>
+GQA：多个 query 头共享同一个 K/V 头。&lt;/p>
+&lt;p>Llama-3 70B 用 64 Q 头 + 8 KV 头，KV Cache 直接减 8 倍。&lt;/p>
+&lt;h2 id="snapkv按重要性选保留">SnapKV：按重要性选保留&lt;/h2>
+&lt;p>核心思想：不是所有 token 的 KV 都同等重要。&lt;/p>
+&lt;ol>
+&lt;li>&lt;strong>观察窗口&lt;/strong>：取最后 W 个 token 的注意力分数&lt;/li>
+&lt;li>&lt;strong>投票&lt;/strong>：对每个历史 token，统计它在观察窗口里被多少 query 关注&lt;/li>
+&lt;li>&lt;strong>池化&lt;/strong>：取 top-K 个 token 的 KV 保留，其余丢弃&lt;/li>
+&lt;/ol>
+&lt;p>结果：128K 上下文可压到 8K KV 而质量损失 &amp;lt; 3%。&lt;/p></description></item></channel></rss>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on 你的技术作品集</title><link>https://sharkboot.github.io/posts/</link><description>Recent content in Posts on 你的技术作品集</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Fri, 20 Nov 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://sharkboot.github.io/posts/index.xml" rel="self" type="application/rss+xml"/><item><title>低比特量化：单卡 122B MoE 的显存与质量实测</title><link>https://sharkboot.github.io/posts/low-bit-quantization/</link><pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/low-bit-quantization/</guid><description>&lt;h2 id="实验背景">实验背景&lt;/h2>
+&lt;p>单卡部署 122B 参数 MoE 模型，核心矛盾是显存：FP16 下权重就占 240GB，远超单卡容量。低比特量化是必须的，但质量损失和推理速度怎么平衡？&lt;/p>
+&lt;h2 id="量化方案对比">量化方案对比&lt;/h2>
+&lt;table>
+ &lt;thead>
+ &lt;tr>
+ &lt;th>方案&lt;/th>
+ &lt;th>权重精度&lt;/th>
+ &lt;th>显存占用&lt;/th>
+ &lt;th>推理速度&lt;/th>
+ &lt;th>质量损失&lt;/th>
+ &lt;/tr>
+ &lt;/thead>
+ &lt;tbody>
+ &lt;tr>
+ &lt;td>FP16 baseline&lt;/td>
+ &lt;td>16-bit&lt;/td>
+ &lt;td>240 GB&lt;/td>
+ &lt;td>1.0×&lt;/td>
+ &lt;td>-&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>4-bit GPTQ&lt;/td>
+ &lt;td>4-bit&lt;/td>
+ &lt;td>62 GB&lt;/td>
+ &lt;td>0.85×&lt;/td>
+ &lt;td>轻微&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>3-bit 自定义打包&lt;/td>
+ &lt;td>3-bit&lt;/td>
+ &lt;td>47 GB&lt;/td>
+ &lt;td>0.72×&lt;/td>
+ &lt;td>可接受&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>QAT + 4-bit&lt;/td>
+ &lt;td>4-bit&lt;/td>
+ &lt;td>62 GB&lt;/td>
+ &lt;td>0.80×&lt;/td>
+ &lt;td>最优&lt;/td>
+ &lt;/tr>
+ &lt;/tbody>
+&lt;/table>
+&lt;h2 id="关键发现">关键发现&lt;/h2>
+&lt;ol>
+&lt;li>&lt;strong>三值打包&lt;/strong>：把权重压到 3-bit，配合分组校准，在 MMLU 上损失 &amp;lt; 2%&lt;/li>
+&lt;li>&lt;strong>QAT 优于 PTQ&lt;/strong>：同等位宽下，QAT 比 GPTQ 的困惑度低 0.3&lt;/li>
+&lt;li>&lt;strong>MoE 路由层不宜量化&lt;/strong>：路由参数只有几百个，量化后 top-k 选择直接崩&lt;/li>
+&lt;/ol>
+&lt;h2 id="结论">结论&lt;/h2>
+&lt;p>单卡 122B MoE 推理，4-bit GPTQ 是性价比最高的选择。追求极致显存用 3-bit，但推理速度下降明显。QAT 适合有训练资源的场景。&lt;/p></description></item><item><title>SwiGLU：三次投影的门控结构与反向传播</title><link>https://sharkboot.github.io/posts/swiglu-transformer-ffn/</link><pubDate>Tue, 10 Nov 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/swiglu-transformer-ffn/</guid><description>&lt;h2 id="什么是-swiglu">什么是 SwiGLU&lt;/h2>
+&lt;p>标准 Transformer FFN 是两层线性 + 激活：&lt;code>h = W2 · σ(W1x + b1) + b2&lt;/code>。&lt;/p>
+&lt;p>SwiGLU 把 FFN 改成三路：&lt;/p>
+&lt;pre tabindex="0">&lt;code>W1, W2, W3 各为 d → 4d 的投影
+h = W3 · (Swish(W1·x) ⊙ (W2·x))
+&lt;/code>&lt;/pre>&lt;p>多了一个 gate 矩阵 &lt;code>W3&lt;/code>，但总参数预算和标准 FFN 相同（三路各分配 4d/3）。&lt;/p>
+&lt;h2 id="前向传播">前向传播&lt;/h2>
+&lt;p>对每个 token：&lt;/p>
+&lt;ol>
+&lt;li>&lt;code>a = W1 · x&lt;/code> → shape [4d/3]&lt;/li>
+&lt;li>&lt;code>b = W2 · x&lt;/code> → shape [4d/3]&lt;/li>
+&lt;li>&lt;code>g = Swish(a) ⊙ b&lt;/code> → 逐元素乘&lt;/li>
+&lt;li>&lt;code>h = W3 · g&lt;/code> → 回到 d 维&lt;/li>
+&lt;/ol>
+&lt;p>Swish 函数：&lt;code>Swish(z) = z · σ(z)&lt;/code>，其中 σ 是 sigmoid。&lt;/p></description></item><item><title>PyTorch 显存分配：从 Tensor 生命周期到 OOM 快照</title><link>https://sharkboot.github.io/posts/pytorch-cuda-memory-allocator/</link><pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/pytorch-cuda-memory-allocator/</guid><description>&lt;h2 id="三类显存">三类显存&lt;/h2>
+&lt;p>PyTorch 的 CUDA 内存分配器维护三种状态：&lt;/p>
+&lt;table>
+ &lt;thead>
+ &lt;tr>
+ &lt;th>状态&lt;/th>
+ &lt;th>含义&lt;/th>
+ &lt;th>能否直接释放&lt;/th>
+ &lt;/tr>
+ &lt;/thead>
+ &lt;tbody>
+ &lt;tr>
+ &lt;td>Allocated&lt;/td>
+ &lt;td>被某个 Tensor 持有&lt;/td>
+ &lt;td>不能，除非 Tensor 被销毁&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>Cached (Free)&lt;/td>
+ &lt;td>之前分配过，现在空着，缓存池里&lt;/td>
+ &lt;td>可以，但 &lt;code>torch.cuda.empty_cache()&lt;/code> 才真正还给驱动&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>Reserved&lt;/td>
+ &lt;td>向驱动预留了但还没分配&lt;/td>
+ &lt;td>不能，只能 &lt;code>torch.cuda.reset_peak_memory_stats()&lt;/code> 清零统计&lt;/td>
+ &lt;/tr>
+ &lt;/tbody>
+&lt;/table>
+&lt;h2 id="oom-快照分析">OOM 快照分析&lt;/h2>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-python" data-lang="python">&lt;span style="display:flex;">&lt;span>torch&lt;span style="color:#f92672">.&lt;/span>cuda&lt;span style="color:#f92672">.&lt;/span>memory&lt;span style="color:#f92672">.&lt;/span>_record_memory_history()
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e"># ... 触发 OOM ...&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>torch&lt;span style="color:#f92672">.&lt;/span>cuda&lt;span style="color:#f92672">.&lt;/span>memory&lt;span style="color:#f92672">.&lt;/span>_snapshot() &lt;span style="color:#75715e"># 导出&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>导出的是 Chrome tracing 格式的 JSON，用 &lt;a href="https://pytorch.org/memory_viz">https://pytorch.org/memory_viz&lt;/a> 打开。&lt;/p>
+&lt;h2 id="定位策略">定位策略&lt;/h2>
+&lt;ol>
+&lt;li>&lt;strong>看时间轴&lt;/strong>：找突然暴涨的 &lt;code>cudaMalloc&lt;/code> 事件&lt;/li>
+&lt;li>&lt;strong>看堆栈&lt;/strong>：每个分配事件带调用栈，找到源头&lt;/li>
+&lt;li>&lt;strong>区分&lt;/strong>：是模型权重（一次性）还是中间激活（每步都分配）&lt;/li>
+&lt;/ol>
+&lt;h2 id="常见坑">常见坑&lt;/h2>
+&lt;ul>
+&lt;li>&lt;code>tensor = tensor.clone()&lt;/code> 不会释放原 tensor，两者共享底层 storage 但各占一份&lt;/li>
+&lt;li>&lt;code>del tensor&lt;/code> 后显存不立刻释放，只是回到 cached 池&lt;/li>
+&lt;li>训练循环里 &lt;code>out = model(x)&lt;/code> 如果没 &lt;code>out.backward()&lt;/code>，计算图会一直挂着&lt;/li>
+&lt;/ul></description></item><item><title>KV Cache 优化：从 GQA 到 SnapKV</title><link>https://sharkboot.github.io/posts/kv-cache-optimization/</link><pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/kv-cache-optimization/</guid><description>&lt;h2 id="kv-cache-的瓶颈">KV Cache 的瓶颈&lt;/h2>
+&lt;p>长上下文推理中，KV Cache 是显存大头：&lt;/p>
+&lt;pre tabindex="0">&lt;code>cache_size = layers × 2(K+V) × heads × seq_len × head_dim × bytes
+&lt;/code>&lt;/pre>&lt;p>128K 上下文 × 80 层 × 64 头 × 128 dim × FP16 ≈ &lt;strong>160GB&lt;/strong>，远超单卡。&lt;/p>
+&lt;h2 id="gqa-减少-k-头数">GQA 减少 K 头数&lt;/h2>
+&lt;p>标准 MHA：每个 query 头对应一个 K 头。&lt;br>
+GQA：多个 query 头共享同一个 K/V 头。&lt;/p>
+&lt;p>Llama-3 70B 用 64 Q 头 + 8 KV 头，KV Cache 直接减 8 倍。&lt;/p>
+&lt;h2 id="snapkv按重要性选保留">SnapKV：按重要性选保留&lt;/h2>
+&lt;p>核心思想：不是所有 token 的 KV 都同等重要。&lt;/p>
+&lt;ol>
+&lt;li>&lt;strong>观察窗口&lt;/strong>：取最后 W 个 token 的注意力分数&lt;/li>
+&lt;li>&lt;strong>投票&lt;/strong>：对每个历史 token，统计它在观察窗口里被多少 query 关注&lt;/li>
+&lt;li>&lt;strong>池化&lt;/strong>：取 top-K 个 token 的 KV 保留，其余丢弃&lt;/li>
+&lt;/ol>
+&lt;p>结果：128K 上下文可压到 8K KV 而质量损失 &amp;lt; 3%。&lt;/p></description></item></channel></rss>

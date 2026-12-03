@@ -1,9 +1,16 @@
 <footer class="site-footer">
-  <div class="shell footer-inner">
-    <div>{{ .Site.Params.author }} · {{ .Site.Params.tagline }}</div>
-    <div class="footer-links">
-      <a href="mailto:{{ .Site.Params.email }}">{{ .Site.Params.email }}</a>
-      <a href="https://github.com/{{ .Site.Params.githubUsername }}" target="_blank">GitHub</a>
+  <div class="shell">
+    <div class="footer-top">
+      <a href="/" class="footer-signature">{{ .Site.Params.author }}</a>
+      <div class="footer-links">
+        <a href="mailto:{{ .Site.Params.email }}">{{ .Site.Params.email }}</a>
+        <a href="https://github.com/{{ .Site.Params.githubUsername }}" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="/about/">关于本站</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 {{ .Site.Params.author }}</span>
+      <span>{{ .Site.Params.tagline | upper }} / OPEN SOURCE</span>
     </div>
   </div>
 </footer>

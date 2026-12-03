@@ -1,9 +1,19 @@
 {{ define "main" }}
-<article class="post-content">
-  <div class="page-hero" style="margin-bottom:24px">
-    <span class="page-number">{{ .Date.Format "2006-01-02" }}</span>
-    <h1 style="font-size:1.8rem">{{ .Title }}</h1>
+<article class="article-top">
+  <div class="breadcrumb">
+    <a href="/posts/">博客</a><span>/</span><span>{{ .Title | truncate 40 }}</span>
   </div>
-  {{ .Content }}
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.description }}
+  <p class="article-deck">{{ . }}</p>
+  {{ end }}
+  <div class="article-meta">
+    <span>{{ .Date.Format "2006-01-02" }}</span>
+    {{ with .Params.tags }}<span>{{ delimit . " · " }}</span>{{ end }}
+  </div>
 </article>
+
+<div class="article-body">
+  {{ .Content }}
+</div>
 {{ end }}

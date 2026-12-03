@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>量化 on 你的技术作品集</title><link>https://sharkboot.github.io/tags/%E9%87%8F%E5%8C%96/</link><description>Recent content in 量化 on 你的技术作品集</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Fri, 20 Nov 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://sharkboot.github.io/tags/%E9%87%8F%E5%8C%96/index.xml" rel="self" type="application/rss+xml"/><item><title>低比特量化：单卡 122B MoE 的显存与质量实测</title><link>https://sharkboot.github.io/posts/low-bit-quantization/</link><pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/low-bit-quantization/</guid><description>&lt;h2 id="实验背景">实验背景&lt;/h2>
+&lt;p>单卡部署 122B 参数 MoE 模型，核心矛盾是显存：FP16 下权重就占 240GB，远超单卡容量。低比特量化是必须的，但质量损失和推理速度怎么平衡？&lt;/p>
+&lt;h2 id="量化方案对比">量化方案对比&lt;/h2>
+&lt;table>
+ &lt;thead>
+ &lt;tr>
+ &lt;th>方案&lt;/th>
+ &lt;th>权重精度&lt;/th>
+ &lt;th>显存占用&lt;/th>
+ &lt;th>推理速度&lt;/th>
+ &lt;th>质量损失&lt;/th>
+ &lt;/tr>
+ &lt;/thead>
+ &lt;tbody>
+ &lt;tr>
+ &lt;td>FP16 baseline&lt;/td>
+ &lt;td>16-bit&lt;/td>
+ &lt;td>240 GB&lt;/td>
+ &lt;td>1.0×&lt;/td>
+ &lt;td>-&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>4-bit GPTQ&lt;/td>
+ &lt;td>4-bit&lt;/td>
+ &lt;td>62 GB&lt;/td>
+ &lt;td>0.85×&lt;/td>
+ &lt;td>轻微&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>3-bit 自定义打包&lt;/td>
+ &lt;td>3-bit&lt;/td>
+ &lt;td>47 GB&lt;/td>
+ &lt;td>0.72×&lt;/td>
+ &lt;td>可接受&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>QAT + 4-bit&lt;/td>
+ &lt;td>4-bit&lt;/td>
+ &lt;td>62 GB&lt;/td>
+ &lt;td>0.80×&lt;/td>
+ &lt;td>最优&lt;/td>
+ &lt;/tr>
+ &lt;/tbody>
+&lt;/table>
+&lt;h2 id="关键发现">关键发现&lt;/h2>
+&lt;ol>
+&lt;li>&lt;strong>三值打包&lt;/strong>：把权重压到 3-bit，配合分组校准，在 MMLU 上损失 &amp;lt; 2%&lt;/li>
+&lt;li>&lt;strong>QAT 优于 PTQ&lt;/strong>：同等位宽下，QAT 比 GPTQ 的困惑度低 0.3&lt;/li>
+&lt;li>&lt;strong>MoE 路由层不宜量化&lt;/strong>：路由参数只有几百个，量化后 top-k 选择直接崩&lt;/li>
+&lt;/ol>
+&lt;h2 id="结论">结论&lt;/h2>
+&lt;p>单卡 122B MoE 推理，4-bit GPTQ 是性价比最高的选择。追求极致显存用 3-bit，但推理速度下降明显。QAT 适合有训练资源的场景。&lt;/p></description></item></channel></rss>

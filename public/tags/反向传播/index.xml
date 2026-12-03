@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>反向传播 on 你的技术作品集</title><link>https://sharkboot.github.io/tags/%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD/</link><description>Recent content in 反向传播 on 你的技术作品集</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Tue, 10 Nov 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://sharkboot.github.io/tags/%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD/index.xml" rel="self" type="application/rss+xml"/><item><title>SwiGLU：三次投影的门控结构与反向传播</title><link>https://sharkboot.github.io/posts/swiglu-transformer-ffn/</link><pubDate>Tue, 10 Nov 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/swiglu-transformer-ffn/</guid><description>&lt;h2 id="什么是-swiglu">什么是 SwiGLU&lt;/h2>
+&lt;p>标准 Transformer FFN 是两层线性 + 激活：&lt;code>h = W2 · σ(W1x + b1) + b2&lt;/code>。&lt;/p>
+&lt;p>SwiGLU 把 FFN 改成三路：&lt;/p>
+&lt;pre tabindex="0">&lt;code>W1, W2, W3 各为 d → 4d 的投影
+h = W3 · (Swish(W1·x) ⊙ (W2·x))
+&lt;/code>&lt;/pre>&lt;p>多了一个 gate 矩阵 &lt;code>W3&lt;/code>，但总参数预算和标准 FFN 相同（三路各分配 4d/3）。&lt;/p>
+&lt;h2 id="前向传播">前向传播&lt;/h2>
+&lt;p>对每个 token：&lt;/p>
+&lt;ol>
+&lt;li>&lt;code>a = W1 · x&lt;/code> → shape [4d/3]&lt;/li>
+&lt;li>&lt;code>b = W2 · x&lt;/code> → shape [4d/3]&lt;/li>
+&lt;li>&lt;code>g = Swish(a) ⊙ b&lt;/code> → 逐元素乘&lt;/li>
+&lt;li>&lt;code>h = W3 · g&lt;/code> → 回到 d 维&lt;/li>
+&lt;/ol>
+&lt;p>Swish 函数：&lt;code>Swish(z) = z · σ(z)&lt;/code>，其中 σ 是 sigmoid。&lt;/p></description></item></channel></rss>

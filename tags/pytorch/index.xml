@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>PyTorch on 你的技术作品集</title><link>https://sharkboot.github.io/tags/pytorch/</link><description>Recent content in PyTorch on 你的技术作品集</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Wed, 21 Oct 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://sharkboot.github.io/tags/pytorch/index.xml" rel="self" type="application/rss+xml"/><item><title>PyTorch 显存分配：从 Tensor 生命周期到 OOM 快照</title><link>https://sharkboot.github.io/posts/pytorch-cuda-memory-allocator/</link><pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate><guid>https://sharkboot.github.io/posts/pytorch-cuda-memory-allocator/</guid><description>&lt;h2 id="三类显存">三类显存&lt;/h2>
+&lt;p>PyTorch 的 CUDA 内存分配器维护三种状态：&lt;/p>
+&lt;table>
+ &lt;thead>
+ &lt;tr>
+ &lt;th>状态&lt;/th>
+ &lt;th>含义&lt;/th>
+ &lt;th>能否直接释放&lt;/th>
+ &lt;/tr>
+ &lt;/thead>
+ &lt;tbody>
+ &lt;tr>
+ &lt;td>Allocated&lt;/td>
+ &lt;td>被某个 Tensor 持有&lt;/td>
+ &lt;td>不能，除非 Tensor 被销毁&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>Cached (Free)&lt;/td>
+ &lt;td>之前分配过，现在空着，缓存池里&lt;/td>
+ &lt;td>可以，但 &lt;code>torch.cuda.empty_cache()&lt;/code> 才真正还给驱动&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>Reserved&lt;/td>
+ &lt;td>向驱动预留了但还没分配&lt;/td>
+ &lt;td>不能，只能 &lt;code>torch.cuda.reset_peak_memory_stats()&lt;/code> 清零统计&lt;/td>
+ &lt;/tr>
+ &lt;/tbody>
+&lt;/table>
+&lt;h2 id="oom-快照分析">OOM 快照分析&lt;/h2>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-python" data-lang="python">&lt;span style="display:flex;">&lt;span>torch&lt;span style="color:#f92672">.&lt;/span>cuda&lt;span style="color:#f92672">.&lt;/span>memory&lt;span style="color:#f92672">.&lt;/span>_record_memory_history()
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e"># ... 触发 OOM ...&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>torch&lt;span style="color:#f92672">.&lt;/span>cuda&lt;span style="color:#f92672">.&lt;/span>memory&lt;span style="color:#f92672">.&lt;/span>_snapshot() &lt;span style="color:#75715e"># 导出&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>导出的是 Chrome tracing 格式的 JSON，用 &lt;a href="https://pytorch.org/memory_viz">https://pytorch.org/memory_viz&lt;/a> 打开。&lt;/p>
+&lt;h2 id="定位策略">定位策略&lt;/h2>
+&lt;ol>
+&lt;li>&lt;strong>看时间轴&lt;/strong>：找突然暴涨的 &lt;code>cudaMalloc&lt;/code> 事件&lt;/li>
+&lt;li>&lt;strong>看堆栈&lt;/strong>：每个分配事件带调用栈，找到源头&lt;/li>
+&lt;li>&lt;strong>区分&lt;/strong>：是模型权重（一次性）还是中间激活（每步都分配）&lt;/li>
+&lt;/ol>
+&lt;h2 id="常见坑">常见坑&lt;/h2>
+&lt;ul>
+&lt;li>&lt;code>tensor = tensor.clone()&lt;/code> 不会释放原 tensor，两者共享底层 storage 但各占一份&lt;/li>
+&lt;li>&lt;code>del tensor&lt;/code> 后显存不立刻释放，只是回到 cached 池&lt;/li>
+&lt;li>训练循环里 &lt;code>out = model(x)&lt;/code> 如果没 &lt;code>out.backward()&lt;/code>，计算图会一直挂着&lt;/li>
+&lt;/ul></description></item></channel></rss>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="{{ $.Site.LanguageCode }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ .Site.Params.description }}">
+  <link rel="icon" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #fafaf7;
+      --fg: #1a1a1a;
+      --accent: #e85d04;
+      --muted: #666;
+      --card: #ffffff;
+      --border: #e0ded8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+    }
+    .shell { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+    header.site-header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      background: var(--card);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 700; font-size: 1.1rem; text-decoration: none; color: var(--fg); }
+    .brand span { color: var(--accent); }
+    nav.site-nav { display: flex; gap: 20px; font-size: 0.9rem; }
+    nav.site-nav a { text-decoration: none; color: var(--muted); }
+    nav.site-nav a:hover, nav.site-nav a[aria-current="page"] { color: var(--accent); }
+    main { padding: 40px 0 80px; }
+    .page-hero { margin-bottom: 32px; }
+    .page-number { font-size: 0.75rem; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
+    .eyebrow { font-size: 0.8rem; color: var(--muted); margin: 4px 0 12px; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .intro { color: var(--muted); }
+    .stat-bar { display: flex; gap: 32px; flex-wrap: wrap; margin: 24px 0; }
+    .stat { text-align: center; }
+    .stat .num { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+    .stat .label { font-size: 0.75rem; color: var(--muted); }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 24px 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      text-decoration: none;
+      color: var(--fg);
+      display: block;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: var(--accent); }
+    .card .cat { font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+    .card h2 { font-size: 1.05rem; margin: 6px 0; }
+    .card .repo { font-size: 0.8rem; color: var(--muted); font-family: monospace; }
+    .card p { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    .card .footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.75rem; color: var(--muted); }
+    .post-list { display: flex; flex-direction: column; gap: 20px; }
+    .post-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      text-decoration: none;
+      color: var(--fg);
+    }
+    .post-item:hover { border-color: var(--accent); }
+    .post-item .date { font-size: 0.75rem; color: var(--muted); }
+    .post-item h2 { font-size: 1.1rem; margin: 6px 0; }
+    .post-item p { font-size: 0.9rem; color: var(--muted); }
+    .post-content { max-width: 700px; }
+    .post-content h2 { font-size: 1.5rem; margin: 20px 0 12px; }
+    .post-content h3 { font-size: 1.15rem; margin: 16px 0 8px; }
+    .post-content p { margin-bottom: 14px; }
+    .post-content pre { background: #f0efeb; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; margin-bottom: 14px; }
+    .post-content code { font-family: "SF Mono", Consolas, monospace; font-size: 0.85em; }
+    .post-content ul { padding-left: 20px; margin-bottom: 14px; }
+    .post-content li { margin-bottom: 6px; }
+    .post-content blockquote { border-left: 3px solid var(--accent); padding-left: 16px; color: var(--muted); margin: 14px 0; }
+    .post-content a { color: var(--accent); }
+    .post-content table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 0.9rem; }
+    .post-content th, .post-content td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+    .post-content th { background: #f0efeb; }
+    .section-heading { font-size: 1.3rem; font-weight: 700; margin: 28px 0 14px; }
+    .recent-prs { margin: 16px 0 28px; }
+    .recent-prs li { margin-bottom: 10px; }
+    .recent-prs a { color: var(--fg); text-decoration: none; }
+    .recent-prs a:hover { color: var(--accent); }
+    .recent-prs .pr-title { font-weight: 600; }
+    .recent-prs .pr-meta { font-size: 0.8rem; color: var(--muted); }
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-links a { color: var(--muted); text-decoration: none; margin-left: 16px; }
+    .footer-links a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="{{ .Site.BaseURL }}">
+      {{ .Site.Params.author | title }} <span>/</span> {{ .Site.Params.tagline }}
+    </a>
+    <nav class="site-nav">
+      {{ range .Site.Menus.main }}
+        <a href="{{ .URL }}" {{ if $.IsAncestor . }} aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{ end }}
+      <a href="https://github.com/{{ .Site.Params.githubUsername }}" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>

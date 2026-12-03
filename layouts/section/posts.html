@@ -1,0 +1,17 @@
+{{ define "main" }}
+<div class="page-hero">
+  <span class="page-number">{{ len .RegularPages }} ARTICLES</span>
+  <p class="eyebrow">TECHNICAL BLOG / ENGINEERING NOTES</p>
+  <h1>技术文章</h1>
+  <p class="intro">拆解复杂系统，记录工程实践。</p>
+</div>
+<div class="post-list">
+  {{ range .RegularPages.ByDate.Reverse }}
+  <a class="post-item" href="{{ .Permalink }}">
+    <div class="date">{{ .Date.Format "2006-01-02" }}</div>
+    <h2>{{ .Title }}</h2>
+    <p>{{ .Summary }}</p>
+  </a>
+  {{ end }}
+</div>
+{{ end }}

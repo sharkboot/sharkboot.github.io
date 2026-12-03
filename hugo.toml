@@ -1,0 +1,33 @@
+baseURL = "https://yoursite.example.com/"
+languageCode = "zh-cn"
+title = "你的技术作品集"
+theme = ""
+enableRobotsTXT = true
+
+[params]
+  author = "你的名字"
+  email = "you@example.com"
+  githubUsername = "your-username"
+  tagline = "AI Infra · Systems · Performance"
+  description = "拆解复杂系统，记录工程实践。"
+  focus = ["LLM inference systems", "GPU kernel optimization", "Cloud native infrastructure"]
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[[menu.main]]
+  name = "首页"
+  url = "/"
+  weight = 1
+[[menu.main]]
+  name = "博客"
+  url = "/posts/"
+  weight = 2
+[[menu.main]]
+  name = "开源贡献"
+  url = "/contributions/"
+  weight = 3
+[[menu.main]]
+  name = "关于"
+  url = "/about/"
+  weight = 4

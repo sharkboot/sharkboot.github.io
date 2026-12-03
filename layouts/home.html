@@ -1,0 +1,41 @@
+{{ define "main" }}
+<div class="page-hero">
+  <span class="page-number">{{ len .Site.Data.contributions }} PROJECTS</span>
+  <p class="eyebrow">AI INFRA / EMBODIED AGENTS / OPEN SOURCE</p>
+  <h1>{{ .Site.Params.author }}</h1>
+  <p class="intro">{{ .Site.Params.description }}</p>
+  <div class="stat-bar">
+    <div class="stat"><div class="num">{{ len (where .Site.RegularPages "Section" "posts") }}</div><div class="label">技术文章</div></div>
+    <div class="stat"><div class="num">{{ len .Site.Data.contributions }}</div><div class="label">开源项目</div></div>
+    <div class="stat"><div class="num">Open</div><div class="label">持续更新</div></div>
+  </div>
+</div>
+
+<div class="section-heading">EXPLORE THE WORK</div>
+<div class="card-grid">
+  {{ $posts := where .Site.RegularPages "Section" "posts" | first 3 }}
+  {{ range $i, $p := $posts }}
+  <a class="card" href="{{ .Permalink }}">
+    <div class="cat">{{ .Date.Format "01" }}</div>
+    <h2>{{ .Title }}</h2>
+    <p>{{ .Summary }}</p>
+  </a>
+  {{ end }}
+</div>
+
+<div class="section-heading">OPEN-SOURCE PATCHES</div>
+<div class="recent-prs">
+  <ul>
+    {{ range first 3 .Site.Data.contributions }}
+    <li>
+      <a href="https://github.com/search?q=is:pr+is:public+author:{{ $.Site.Params.githubUsername }}+repo:{{ .repo }}+is:merged&amp;type=pullrequests" target="_blank" rel="noopener">
+        <div class="pr-meta">{{ .name }} · {{ .date }}</div>
+        <span class="pr-title">{{ .title }}</span>
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</div>
+<p style="font-size:0.85rem;color:var(--muted)"><a href="{{ .Site.Params.githubUsername | default "your-username" | urlize }}" style="color:var(--accent)">按项目查看贡献 →</a></p>
+
+{{ end }}

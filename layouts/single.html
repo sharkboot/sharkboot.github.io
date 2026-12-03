@@ -1,0 +1,9 @@
+{{ define "main" }}
+<article class="post-content">
+  <div class="page-hero" style="margin-bottom:24px">
+    <span class="page-number">{{ .Date.Format "2006-01-02" }}</span>
+    <h1 style="font-size:1.8rem">{{ .Title }}</h1>
+  </div>
+  {{ .Content }}
+</article>
+{{ end }}
